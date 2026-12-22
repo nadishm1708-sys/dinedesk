@@ -1,69 +1,108 @@
-import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, CalendarDays, ChefHat, Clock3 } from "lucide-react";
+import { prisma } from "@/lib/db";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  let featured: Awaited<ReturnType<typeof prisma.menuItem.findMany>> = [];
+  try {
+    featured = await prisma.menuItem.findMany({
+      where: { available: true, featured: true },
+      include: { category: true },
+      take: 3,
+      orderBy: { createdAt: "desc" },
+    });
+  } catch {
+    // The branded interface remains available until DATABASE_URL is configured.
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+    <>
+      <section className="overflow-hidden bg-[#101827] text-white">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-20 lg:grid-cols-[1.1fr_.9fr] lg:px-8">
+          <div>
+            <p className="mb-5 text-sm font-bold uppercase tracking-[0.25em] text-orange-400">Seasonal kitchen · 18 Market Street</p>
+            <h1 className="max-w-3xl text-5xl font-black leading-[1.04] sm:text-6xl">
+              Good food.<br /><span className="text-orange-400">Great evenings.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-300">
+              Seasonal plates, thoughtful hospitality, and effortless ordering from the table or from home.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/menu" className="inline-flex items-center gap-2 rounded-full bg-orange-500 px-6 py-3 font-bold hover:bg-orange-400">
+                Explore menu <ArrowRight size={18} />
+              </Link>
+              <Link href="/reservations" className="rounded-full border border-white/20 px-6 py-3 font-bold hover:bg-white/10">
+                Reserve a table
+              </Link>
+            </div>
+          </div>
+          <div className="relative mx-auto h-[420px] w-full max-w-[520px] overflow-hidden rounded-[2rem] border border-white/10">
+            <img
+              src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0"
+              alt="DineDesk restaurant dining room"
+              className="h-full w-full object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="absolute bottom-5 left-5 rounded-2xl bg-white px-5 py-4 text-[#101827] shadow-xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-orange-600">Open today</p>
+              <p className="mt-1 font-bold">11:00 AM — 11:00 PM</p>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-6 py-16 lg:px-8">
+        <div className="mb-8 flex items-end justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.2em] text-orange-600">Guest favorites</p>
+            <h2 className="mt-2 text-3xl font-black text-[#101827]">From our kitchen</h2>
+          </div>
+          <Link href="/menu" className="hidden text-sm font-bold text-[#101827] underline decoration-orange-400 underline-offset-4 sm:block">
+            View full menu
+          </Link>
+        </div>
+        {featured.length ? (
+          <div className="grid gap-6 md:grid-cols-3">
+            {featured.map((item) => (
+              <article key={item.id} className="overflow-hidden rounded-3xl border border-[#e9dfd0] bg-white">
+                <img src={item.imageUrl ?? "https://images.unsplash.com/photo-1547592180-85f173990554"} alt={item.name} className="h-56 w-full object-cover" />
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-xl font-bold">{item.name}</h3>
+                    <span className="font-black text-orange-600">${Number(item.price).toFixed(2)}</span>
+                  </div>
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-500">{item.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-3xl border border-dashed border-[#d9cbb6] p-10 text-center text-slate-500">
+            Connect PostgreSQL and run the seed script to populate featured dishes.
+          </div>
+        )}
+      </section>
+
+      <section className="border-y border-[#e9dfd0] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-3 lg:px-8">
+          {[
+            [ChefHat, "Seasonal ingredients", "Fresh produce and carefully sourced proteins."],
+            [Clock3, "Fast, clear service", "Track every order from kitchen to table."],
+            [CalendarDays, "Easy reservations", "Choose your table and party size in minutes."],
+          ].map(([Icon, title, text]) => (
+            <div key={String(title)} className="flex gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+                <Icon size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold">{String(title)}</h3>
+                <p className="mt-1 text-sm leading-6 text-slate-500">{String(text)}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
