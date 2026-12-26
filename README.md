@@ -1,10 +1,10 @@
 # DineDesk
 
-DineDesk is a full-stack restaurant ordering and table management platform built with Next.js, TypeScript, Prisma, PostgreSQL, Auth.js, Zod, and Tailwind CSS.
+DineDesk is a full-stack restaurant ordering and table management platform built with Next.js, TypeScript, Prisma, MySQL, Auth.js, Zod, and Tailwind CSS.
 
 ## Local setup
 
-1. Install Node.js 20 or newer and PostgreSQL.
+1. Install Node.js 20 or newer and MySQL.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env` and configure `DATABASE_URL`.
 4. Run `npm run prisma:generate`.
@@ -14,8 +14,7 @@ DineDesk is a full-stack restaurant ordering and table management platform built
 
 ## Environment
 
-- `DATABASE_URL`: pooled PostgreSQL connection string.
-- `DIRECT_URL`: direct PostgreSQL connection string when required.
+- `DATABASE_URL`: MySQL connection string.
 - `AUTH_SECRET`: secure random session secret.
 - `AUTH_URL`: canonical application URL.
 - `NEXT_PUBLIC_APP_URL`: public application URL.
@@ -31,4 +30,4 @@ Never commit `.env`.
 - `npm run prisma:validate`
 - `npm run build`
 
-Live database connection, migration execution, registration, login, and role tests require valid PostgreSQL credentials.
+Live database connection, migration execution, registration, login, and role tests require valid MySQL credentials.
